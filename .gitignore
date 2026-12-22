@@ -1,0 +1,25 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.local/
+.runtime/
+backups/
+playwright-report/
+test-results/
+
+# Local documentation and release artifacts
+*.md
+!/README.md
+*.zip
+*.tar
+*.tar.gz
+*.log
+*.pem
+*.key
+*.pfx
+*.sql.gz
+*.dump

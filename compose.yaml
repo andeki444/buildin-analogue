@@ -1,0 +1,103 @@
+name: dubl
+
+x-app: &app
+  build: .
+  image: dubl-app:local
+  init: true
+  environment:
+    APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    DATABASE_URL: postgresql://dubl:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}@db:5432/${DUBL_DB_NAME:-dubl}
+    TRUST_PROXY_IP: 'true'
+
+x-log: &bounded-log
+  driver: local
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dubl
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8 --encoding=UTF8 --auth-host=scram-sha-256
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      DUBL_DB_NAME: ${DUBL_DB_NAME:-dubl}
+    volumes:
+      - pg_data:/var/lib/postgresql
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/01-dubl.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U dubl -d "$$DUBL_DB_NAME"']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    logging: *bounded-log
+
+  migrate:
+    <<: *app
+    command: [npm, run, 'db:migrate']
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *bounded-log
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *bounded-log
+
+  collab:
+    <<: *app
+    command: [npm, run, collab]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *bounded-log
+
+  proxy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    environment:
+      PUBLIC_SITE: ${PUBLIC_SITE:-http://localhost}
+    depends_on:
+      web:
+        condition: service_healthy
+      collab:
+        condition: service_healthy
+    ports:
+      - '${DUBL_BIND:-127.0.0.1}:${DUBL_HTTP_PORT:-8080}:80'
+      - '${DUBL_BIND:-127.0.0.1}:${DUBL_HTTPS_PORT:-8443}:443'
+    volumes:
+      - ./${DUBL_CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./dubl-routes.caddy:/etc/caddy/dubl-routes.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, 'http://127.0.0.1:2019/config/']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *bounded-log
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:

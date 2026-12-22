@@ -1,0 +1,16 @@
+.git
+.agents
+.codex
+.aws
+.next
+.runtime
+.local
+node_modules
+backups
+playwright-report
+test-results
+.env*
+*.tsbuildinfo
+*.tar
+*.tar.gz
+*.zip

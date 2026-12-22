@@ -1,0 +1,5 @@
+import dubl-routes.caddy
+
+{$PUBLIC_SITE} {
+	import dubl_routes
+}

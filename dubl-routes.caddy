@@ -1,0 +1,15 @@
+(dubl_routes) {
+	encode zstd gzip
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=15552000"
+
+	@collaboration path /collab
+	handle @collaboration {
+		reverse_proxy collab:3001
+	}
+	handle {
+		reverse_proxy web:3000 {
+			header_up X-Dubl-IP {remote_host}
+		}
+	}
+}

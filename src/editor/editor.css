@@ -1,0 +1,348 @@
+.dubl-editor {
+  position: relative;
+  min-width: 0;
+  color: var(--text, #282321);
+}
+
+.dubl-editor-toolbar, .dubl-editor-bubble {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem;
+  color: var(--text, #282321);
+}
+
+.dubl-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: .42rem .5rem;
+  border-block: 1px solid var(--line, #e8e1da);
+  margin-block: 1.2rem 1.4rem;
+  background: var(--paper, #fffdfa);
+}
+
+.dubl-editor-icon,
+.dubl-editor-select,
+.dubl-editor-add,
+.dubl-editor-color {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  min-width: 2rem;
+  gap: .35rem;
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: .38rem;
+  background: transparent;
+}
+
+.dubl-editor-icon,
+.dubl-editor-add {
+  padding: .34rem;
+  cursor: pointer;
+}
+
+.dubl-editor-add {
+  padding-inline: .55rem;
+  white-space: nowrap;
+  font-size: .83rem;
+}
+
+.dubl-editor-icon:hover,
+.dubl-editor-icon[aria-pressed='true'],
+.dubl-editor-add:hover,
+.dubl-editor-select:hover {
+  background: var(--hover, #f0e9e3);
+}
+
+.dubl-editor-icon:disabled {
+  opacity: .36;
+  cursor: default;
+}
+
+.dubl-editor-divider {
+  height: 1.1rem;
+  width: 1px;
+  background: var(--line, #e8e1da);
+  margin-inline: .15rem;
+}
+
+.dubl-editor-select select {
+  width: 100%;
+  border: 0;
+  min-height: 2rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: .83rem;
+  padding-inline: .35rem;
+}
+
+.dubl-editor-select option {
+  color: var(--text, #282321);
+  background: var(--paper, #fffdfa);
+}
+
+.dubl-editor-color {
+  position: relative;
+  flex-direction: column;
+  gap: 0;
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.dubl-editor-color:focus-within {
+  outline: 2px solid var(--accent, #805972);
+  outline-offset: 2px;
+}
+
+.dubl-editor-color input {
+  width: .95rem;
+  height: .62rem;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.dubl-editor-link {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + .5rem);
+  z-index: 10;
+  max-width: 100%;
+  padding: .45rem;
+  border: 1px solid var(--line, #e8e1da);
+  border-radius: .5rem;
+  background: var(--paper, #fffdfa);
+  box-shadow: 0 .35rem 1rem #221b1e18;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.dubl-editor-link input {
+  min-width: 0;
+  width: 100%;
+  padding: .4rem;
+  border: 1px solid var(--line, #e8e1da);
+  color: var(--text, #282321);
+  background: var(--field, #f8f4ef);
+  border-radius: .25rem;
+  font: inherit;
+  font-size: .88rem;
+}
+
+.dubl-editor-link button {
+  color: inherit;
+  background: var(--hover, #f0e9e3);
+  border: 0;
+  border-radius: .25rem;
+  padding: .5rem;
+  cursor: pointer;
+}
+
+.dubl-editor-bubble,
+.dubl-editor-slash {
+  z-index: 20;
+  padding: .35rem;
+  border: 1px solid var(--line, #e8e1da);
+  border-radius: .5rem;
+  background: var(--paper, #fffdfa);
+  box-shadow: 0 .35rem 1rem #221b1e20;
+}
+
+.dubl-editor-slash {
+  position: fixed;
+  width: min(16rem, calc(100vw - 1rem));
+  max-height: min(13rem, 48dvh);
+  overflow-y: auto;
+}
+
+.dubl-editor-slash button {
+  padding: .45rem .55rem;
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: .85rem;
+  color: inherit;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  border-radius: .25rem;
+  cursor: pointer;
+}
+
+.dubl-editor-slash button:is(:hover, [data-selected='true']) {
+  background: var(--hover, #f0e9e3);
+}
+
+.dubl-editor-handle {
+  cursor: grab;
+  padding: .2rem;
+  color: var(--muted, #776e67);
+}
+
+.dubl-editor-handle:active { cursor: grabbing; }
+
+.dubl-prose {
+  min-height: min(52vh, 36rem);
+  color: inherit;
+  line-height: 1.78;
+  font-size: 1.01rem;
+  overflow-wrap: anywhere;
+}
+
+.dubl-prose:focus { outline: 0; }
+.dubl-prose:focus-visible { outline: 2px solid var(--focus, #805972); outline-offset: 5px; border-radius: .2rem; }
+
+.dubl-prose > :first-child { margin-block-start: 0; }
+.dubl-editor--document .dubl-prose[contenteditable='true'] > p:only-child:has(> br.ProseMirror-trailingBreak)::before {
+  content: 'Начните писать или нажмите /';
+  float: inline-start;
+  height: 0;
+  color: var(--muted, #776e67);
+  pointer-events: none;
+}
+.dubl-prose p { margin-block: 0 .8em; }
+.dubl-prose :is(h1, h2, h3) { line-height: 1.27; margin-block: .9em .4em; letter-spacing: -.024em; }
+.dubl-prose h1 { font-size: clamp(1.55rem, 4vw, 2.15rem); }
+.dubl-prose h2 { font-size: clamp(1.3rem, 3vw, 1.65rem); }
+.dubl-prose h3 { font-size: 1.18rem; }
+.dubl-prose :is(ol, ul) { margin: .65em 0; padding-inline-start: 1.42em; }
+.dubl-prose :is(li, blockquote) p { margin-block-end: .3em; }
+.dubl-prose ul[data-type='taskList'] { list-style: none; padding-inline-start: 0; }
+.dubl-prose ul[data-type='taskList'] li { display: flex; align-items: baseline; gap: .55rem; }
+.dubl-prose ul[data-type='taskList'] ul { padding-inline-start: .9rem; }
+.dubl-prose blockquote { border-inline-start: 2px solid var(--accent, #805972); margin: .8em 0; padding-inline-start: 1em; }
+.dubl-prose hr { border: 0; border-block-start: 1px solid var(--line, #e8e1da); margin-block: 1.4em; }
+.dubl-prose a { color: var(--accent, #735069); text-underline-offset: .2em; text-decoration: underline; }
+.dubl-prose mark { border-radius: .14em; color: #201910; }
+.dubl-prose code { font-size: .88em; background: var(--field, #f8f4ef); padding: .13em .27em; border-radius: .24em; }
+.dubl-prose pre { font-size: .87em; border: 1px solid var(--line, #e8e1da); padding: .8em; border-radius: .5em; overflow-x: auto; }
+.dubl-prose pre code { padding: 0; background: transparent; }
+.dubl-prose img { display: block; max-width: 100%; height: auto; margin-block: 1em; }
+.dubl-prose .tableWrapper { max-width: 100%; overflow-x: auto; }
+.dubl-prose table { border-collapse: collapse; min-width: 100%; table-layout: fixed; }
+.dubl-prose :is(td, th) { border: 1px solid var(--line, #e8e1da); min-width: 5rem; padding: .3em .55em; vertical-align: top; }
+.dubl-prose th { background: var(--field, #f8f4ef); text-align: start; }
+.dubl-prose .selectedCell { background: var(--hover, #f0e9e3); }
+.dubl-prose .ProseMirror-selectednode { outline: 2px solid var(--accent, #805972); outline-offset: 2px; }
+
+.dubl-editor-content { min-width: 0; }
+.dubl-prose > [data-video-section] { margin-block: 2rem 1.6rem; }
+.dubl-prose > [data-video-section='storyboard'] { margin-block-start: 3rem; }
+.dubl-prose > p:first-child:has(+ [data-video-section='storyboard']) { min-height: 7.5rem; }
+.dubl-editor--video .dubl-prose[contenteditable='true'] > p:first-child:has(> br.ProseMirror-trailingBreak):has(+ [data-video-section='storyboard'])::before {
+  content: 'Текст сценария';
+  float: inline-start;
+  height: 0;
+  color: var(--muted, #776e67);
+  pointer-events: none;
+}
+.dubl-prose [data-video-section] h2 { font-size: 1.2rem; margin-block: 0 .6rem; }
+.dubl-video-scroll { max-width: 100%; overflow-x: auto; border-radius: .3rem; }
+.dubl-prose .dubl-video-table { width: 100%; min-width: 18rem; table-layout: fixed; font-size: .9rem; }
+.dubl-prose .dubl-video-table :is(th, td) { min-width: 0; }
+.dubl-video-table td p { margin-block: 0 .2rem; min-height: 1.45em; }
+.dubl-video-table td p:last-child { margin-block-end: 0; }
+[data-video-section='storyboard'] th:first-child { width: 20%; }
+[data-video-section='storyboard'] th:last-child { width: 36%; }
+[data-video-section='props'] th:last-child { width: 6.25rem; text-align: center; }
+.dubl-prose td[data-prop-check] { padding: 0; vertical-align: middle; }
+[data-prop-check] label { display: flex; min-height: 44px; min-width: 44px; justify-content: center; align-items: center; cursor: pointer; }
+[data-prop-check] input { width: 1rem; height: 1rem; accent-color: var(--accent, #805972); }
+[data-prop-check]:has(input:disabled) label { cursor: default; }
+.dubl-video-actions { display: flex; flex-wrap: wrap; gap: .35rem .7rem; margin-block-start: .4rem; }
+.dubl-video-actions[hidden] { display: none; }
+.dubl-video-actions button {
+  padding: .35rem .5rem;
+  color: var(--accent, #805972);
+  background: transparent;
+  border: 0;
+  border-radius: .3rem;
+  font: inherit;
+  font-size: .83rem;
+  cursor: pointer;
+}
+.dubl-video-actions button:hover:not(:disabled) { background: var(--hover, #f0e9e3); }
+.dubl-video-actions button:disabled { color: var(--muted, #776e67); cursor: default; }
+.dubl-word-comparison { flex-basis: 100%; max-width: 28rem; }
+.dubl-word-comparison summary { cursor: pointer; }
+.dubl-word-comparison ul { list-style: none; margin: .35rem 0 0; padding: 0; }
+.dubl-word-comparison li { display: flex; justify-content: space-between; gap: .75rem; padding-block: .2rem; }
+.dubl-word-comparison li > :first-child { overflow-wrap: anywhere; }
+.dubl-word-comparison li > :last-child { flex: none; }
+.dubl-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  padding-block: .85rem;
+  border-block-start: 1px solid var(--line, #e8e1da);
+  color: var(--muted, #776e67);
+  font-size: .78rem;
+}
+
+.dubl-editor-feedback { margin-block: .75rem; color: var(--muted, #776e67); font-size: .9rem; }
+.dubl-editor-recovery .dubl-editor-add { border: 1px solid var(--line, #e8e1da); }
+
+.dubl-editor-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dubl-prose .collaboration-carets__caret {
+  position: relative;
+  border-inline-start: 2px solid;
+  margin-inline: -1px;
+  word-break: normal;
+  pointer-events: none;
+}
+
+.dubl-prose .collaboration-carets__label {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: -1.45em;
+  inset-inline-start: -1px;
+  border-radius: .25rem .25rem .25rem 0;
+  padding: .18em .4em;
+  color: #fff;
+  font: 650 .68rem / 1.3 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 48rem) {
+  .dubl-editor-toolbar { padding-inline: .2rem; gap: .12rem; }
+  .dubl-editor-icon, .dubl-editor-select, .dubl-editor-add { min-height: 2.35rem; min-width: 2.25rem; }
+  .dubl-prose :is(td, th) { min-width: 4rem; }
+  .dubl-prose .dubl-video-table th { padding-inline: .325rem; overflow-wrap: normal; }
+}
+
+@media (pointer: coarse) {
+  .dubl-editor-handle { display: none; }
+}
+
+@media (max-width: 760px) {
+  .dubl-editor-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    margin-block: 10px 16px;
+  }
+  .dubl-editor-toolbar > * { flex-shrink: 0; }
+  .dubl-editor-toolbar .dubl-editor-select { width: 110px; }
+  .dubl-editor-toolbar .dubl-editor-icon { min-height: 44px; min-width: 42px; }
+}
+.dubl-prose :is(p,h1,h2,h3,td) { scroll-margin-top: 72px; }
